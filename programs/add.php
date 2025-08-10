@@ -1,0 +1,27 @@
+<?php
+require_once __DIR__ . '/../config/db.php';
+$deps = $conn->query("SELECT * FROM departments ORDER BY department_name");
+if ($_SERVER['REQUEST_METHOD']=='POST'){
+    $dept = intval($_POST['department_id']);
+    $name = trim($_POST['program_name']);
+    $stmt = $conn->prepare("INSERT INTO programs (department_id, program_name) VALUES (?, ?)");
+    $stmt->bind_param("is",$dept,$name);
+    if ($stmt->execute()) header("Location: index.php"); else $err = $stmt->error;
+}
+?>
+<!DOCTYPE html><html><head><title>Add Program</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head><body class="container mt-4">
+<h3>Add Program</h3>
+<?php if(isset($err)) echo "<div class='alert alert-danger'>$err</div>"; ?>
+<form method="post">
+  <div class="mb-3"><label>Department</label>
+    <select name="department_id" class="form-control" required>
+      <option value="">Select...</option>
+      <?php while($d=$deps->fetch_assoc()): ?>
+        <option value="<?= $d['department_id'] ?>"><?= htmlspecialchars($d['department_name']) ?></option>
+      <?php endwhile; ?>
+    </select>
+  </div>
+  <div class="mb-3"><label>Program Name</label><input name="program_name" class="form-control" required></div>
+  <button class="btn btn-primary">Save</button> <a href="index.php" class="btn btn-secondary">Back</a>
+</form>
+</body></html>
